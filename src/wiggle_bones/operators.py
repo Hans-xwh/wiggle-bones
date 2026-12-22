@@ -1,6 +1,7 @@
 from .wiggle_core import reset_bone, build_list
 
 import bpy
+from bpy_extras import anim_utils
 from bpy.types import Operator
 from bpy.props import BoolProperty, EnumProperty
 
@@ -129,70 +130,104 @@ class WiggleSelect(Operator):
         return {'FINISHED'}
     
 class WiggleBake(Operator):
-    """Bake this object's visible wiggle bones to keyframes"""
+    """Bake selected objects' visible wiggle bones to keyframes"""
     bl_idname = "wiggle.bake"
     bl_label = "Bake Wiggle"
+    bl_options = {'REGISTER', 'UNDO'}
     
     @classmethod
     def poll(cls,context):
-        return context.object
+        return context.mode == 'POSE' and context.active_object and context.active_object.type == 'ARMATURE' and context.scene.wiggle.enable
     
     def execute(self,context):
-        def push_nla():
-            if context.scene.wiggle.bake_overwrite: return
-            if not context.scene.wiggle.bake_nla: return
-            if not context.object.animation_data: return
-            if not context.object.animation_data.action: return
-            action = context.object.animation_data.action
-            track = context.object.animation_data.nla_tracks.new()
+        def push_nla(obj:bpy.types.Object) -> bpy.types.Action|None:    #Returns the action to be baked on, None creates a new one
+            if not obj.animation_data: return None
+            if context.scene.wiggle.bake_overwrite: 
+                return obj.animation_data.action
+
+            if not obj.animation_data.action: return None
+            action = obj.animation_data.action
+            
+            if not context.scene.wiggle.bake_nla: return None
+            #TODO maybe make it impossible for bake to leave an action stranded.
+            
+            track = obj.animation_data.nla_tracks.new()
             track.name = action.name
             track.strips.new(action.name, int(action.frame_range[0]), action)
-            
-        push_nla()
-        
-        bpy.ops.wiggle.reset()
-            
-        #preroll
-        duration = context.scene.frame_end - context.scene.frame_start
+
+            return None
+
+        #The following bake code is based on the Blender Bake operator.
+        # https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/anim.py#L274
+
+        #Build object-action pairs to bake
+        obj_action_pairs:list[tuple[bpy.types.Object, bpy.types.Action|None]] = []
+        for obj in context.selected_objects:
+            if obj.type != 'ARMATURE': continue
+            if not (obj.wiggle.enable and not obj.wiggle.mute and not obj.wiggle.freeze) or len(obj.pose.bones) == 0: continue
+
+            obj_action_pairs.append((obj, push_nla(obj)))
+
+        if len(obj_action_pairs) == 0:
+            self.report({'WARNING'}, message="Nothing to bake!")
+            return {'CANCELLED'}
+ 
+        #Preroll
+        original_frame = context.scene.frame_current
+        duration = context.scene.frame_end - context.scene.frame_start + 1 if context.scene.wiggle.loop else 0  #I hate math
         preroll = context.scene.wiggle.preroll
         context.scene.wiggle.is_preroll = False
+
+        context.scene.frame_set(context.scene.frame_start)
         bpy.ops.wiggle.select()
         bpy.ops.wiggle.reset()
 
+        context.scene.wiggle.is_preroll = True  #This affects DT so for a consistent bake, must be always true even with no preroll. Prevents restart on first frame too.
         while preroll >= 0:
             if context.scene.wiggle.loop:
-                frame = context.scene.frame_end - (preroll%duration)
+                frame = context.scene.frame_end - (preroll % duration)
                 context.scene.frame_set(frame)
             else:
                 context.scene.frame_set(context.scene.frame_start - preroll - 1)
-            context.scene.wiggle.is_preroll = True
             preroll -= 1
-        
-        ## Im not sure what this is trying to do. Remove the group property...?    ##
-        ## I dont think you can access prop groups as dict keys in the first place ##
-        # Before calling bpy.ops.nla.bake(), clear any conflicting IDProperties
-        #for obj in bpy.context.selected_objects:
-        #    if obj.type == 'ARMATURE':
-        #        for bone in obj.pose.bones:
-        #            
-        #            if "wiggle" in bone:  # Only clear properties starting with "wiggle"
-        #                print(f'"wiggle" removed from bone {bone.name}')
-        #                del bone["wiggle"]  # Remove the 'wiggle' property
+
+        #Build config
+        config = anim_utils.BakeOptions(
+            only_selected = True,   #
+            do_pose = True,         #
+            do_object = False,
+            do_visual_keying = True,#
+            do_constraint_clear = False,
+            do_parents_clear = False,
+            do_clean = False,
+            do_location = True,     #
+            do_rotation = True,     #
+            do_scale = True,        #
+            do_bbone = False,
+            do_custom_props = False,
+        )
 
         #Bake
-        bpy.ops.nla.bake(frame_start = context.scene.frame_start,
-                            frame_end = context.scene.frame_end,
-                            only_selected = True,
-                            visual_keying = True,
-                            use_current_action = context.scene.wiggle.bake_overwrite,
-                            bake_types={'POSE'},
-                            channel_types={'LOCATION','ROTATION','SCALE'})
-        
-                
+        baked_actions = anim_utils.bake_action_objects(
+            object_action_pairs=obj_action_pairs,
+            frames=range(context.scene.frame_start, context.scene.frame_end + 1),
+            bake_options=config
+        )
+
+        #Rename actions
+        for action, pair in zip(baked_actions, obj_action_pairs):    
+            if action is None: continue #Not even sure if bake can return a none action lol
+
+            obj = pair[0]
+            obj.wiggle.freeze = True
+
+            #action.name = "WiggleAction"
+            if not context.scene.wiggle.bake_overwrite or pair[1] is None:  #Always rename if an action was created
+                action.name = f"{obj.name} - WiggleAction"
+
         context.scene.wiggle.is_preroll = False
-        context.object.wiggle.freeze = True
-        if not context.scene.wiggle.bake_overwrite:
-            context.object.animation_data.action.name = 'WiggleAction'
+        context.scene.frame_set(original_frame)
+
         return {'FINISHED'}
 
 class WiggleRebuild(Operator):
