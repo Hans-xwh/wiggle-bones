@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased 
+## 1.2.0 - (2026/12/23)
+### Bake Update
 * Current Action handling is now a dropdown menu:  
     * **Push to NLA**: Moves the current Action to an NLA track and bakes into a new action. Same as previously selecting *Current Action to NLA*.  
 
