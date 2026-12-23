@@ -279,6 +279,7 @@ class WIGGLE_PT_Utilities(WigglePanel, Panel):
         col.operator('wiggle.reset')
 
         layout.prop(context.scene.wiggle, 'loop')
+        layout.prop(context.scene.wiggle, 'smooth_viewport')
         layout.prop(context.scene.wiggle, 'iterations')
 
         layout.separator()

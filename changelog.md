@@ -12,7 +12,7 @@
 
 * Refactored Bake Wiggle Operator to be more reliable.  
 * Added support for multi Armature baking.  
-
+* Added **Smooth Viewport** option to keep the simulation stable when the viewport drops frames. Produces floatier physics during real time simulation, but does not affect baking.
 
 
 ## 1.1.2 - (2026/09/07)

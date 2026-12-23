@@ -137,6 +137,12 @@ class WiggleScene(PropertyGroup):
     reset: BoolProperty(default=False)
     full_bone_collision: PointerProperty(type=FullBoneCollisionSettings)
 
+    smooth_viewport: BoolProperty(
+        name="Smooth Viewport",
+        description="Keeps the simulation stable when the viewport drops frames during playback, at the cost of floatier physics. The viewport simulation will differ from the bake. Has no effect on the baked result",
+        default=False
+    )
+
     bake_mode: EnumProperty(
         name="Action Handling",
         description="What to do with the action already on the armature",

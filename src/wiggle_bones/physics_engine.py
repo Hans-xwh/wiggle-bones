@@ -500,7 +500,7 @@ def wiggle_post(scene,dg):
         frames_elapsed = min(e1,e2)
 
     if frames_elapsed > 4: frames_elapsed = 1 #handle large jumps?
-    if scene.wiggle.is_preroll: frames_elapsed = 1
+    if scene.wiggle.is_preroll or scene.wiggle.smooth_viewport: frames_elapsed = 1
     scene.wiggle.dt = 1/scene.render.fps * frames_elapsed
     scene.wiggle.lastframe = scene.frame_current
 
@@ -576,6 +576,7 @@ def wiggle_load(scene):
     build_list()
     s = bpy.context.scene
     s.wiggle.is_rendering = False
+    s.wiggle.is_preroll = False
 
 
 def register():

@@ -237,7 +237,7 @@ class WiggleBake(Operator):
 class WiggleRebuild(Operator):
     """Rebuild scene Wiggle Bones list"""
     bl_idname = "wiggle.rebuild"
-    bl_label = "Rebuild Wiggle Scene. "
+    bl_label = "Rebuild Wiggle Scene"
     bl_description = "Force a rebuild of the scene's internal wiggle bones list. Helps unstuck physics."
     
     @classmethod
@@ -246,6 +246,7 @@ class WiggleRebuild(Operator):
 
     def execute(self, context):
         build_list()
+        context.scene.wiggle.is_preroll = False     #In case flag gets stuck
 
         return {'FINISHED'}
 
