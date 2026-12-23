@@ -141,28 +141,33 @@ class WiggleBake(Operator):
     
     def execute(self,context):
         def push_nla(obj:bpy.types.Object) -> bpy.types.Action|None:    #Returns the action to be baked on, None creates a new one
-            if not obj.animation_data: return None
-            if context.scene.wiggle.bake_overwrite: 
-                return obj.animation_data.action
-
-            if not obj.animation_data.action: return None
+            if not obj.animation_data or not obj.animation_data.action: return None
             action = obj.animation_data.action
+
+            if context.scene.wiggle.bake_mode == 'NEW':
+                action.use_fake_user = True
+                return None
+
+            elif context.scene.wiggle.bake_mode == 'OVERWRITE': 
+                return obj.animation_data.action
             
-            if not context.scene.wiggle.bake_nla: return None
-            #TODO maybe make it impossible for bake to leave an action stranded.
-            
-            track = obj.animation_data.nla_tracks.new()
-            track.name = action.name
-            track.strips.new(action.name, int(action.frame_range[0]), action)
+            else:   #Push to NLA
+                track = obj.animation_data.nla_tracks.new()
+                track.name = action.name
+                track.strips.new(action.name, int(action.frame_range[0]), action)
 
             return None
 
         #The following bake code is based on the Blender Bake operator.
-        # https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/anim.py#L274
+        # https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/anim.py
 
         #Build object-action pairs to bake
+        objects = list(context.selected_objects)
+        if context.active_object is not None and context.active_object not in objects:
+            objects.append(context.active_object)
+
         obj_action_pairs:list[tuple[bpy.types.Object, bpy.types.Action|None]] = []
-        for obj in context.selected_objects:
+        for obj in objects:
             if obj.type != 'ARMATURE': continue
             if not (obj.wiggle.enable and not obj.wiggle.mute and not obj.wiggle.freeze) or len(obj.pose.bones) == 0: continue
 
@@ -221,8 +226,7 @@ class WiggleBake(Operator):
             obj = pair[0]
             obj.wiggle.freeze = True
 
-            #action.name = "WiggleAction"
-            if not context.scene.wiggle.bake_overwrite or pair[1] is None:  #Always rename if an action was created
+            if context.scene.wiggle.bake_mode != 'OVERWRITE' or pair[1] is None:  #Always rename if an action was created
                 action.name = f"{obj.name} - WiggleAction"
 
         context.scene.wiggle.is_preroll = False

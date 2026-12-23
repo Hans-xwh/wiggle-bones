@@ -133,11 +133,20 @@ class WiggleScene(PropertyGroup):
     list: CollectionProperty(type=WiggleItem, override={'LIBRARY_OVERRIDABLE','USE_INSERTION'})
     preroll: IntProperty(name = 'Preroll', description='Frames to run simulation before bake', min=0, default=0)
     is_preroll: BoolProperty(default=False)
-    bake_overwrite: BoolProperty(name='Overwrite Current Action', description='Bake wiggle into current action, instead of creating a new one', default = False)
-    bake_nla: BoolProperty(name='Current Action to NLA', description='Move existing animation on the armature into an NLA strip', default = False) 
     is_rendering: BoolProperty(default=False)
     reset: BoolProperty(default=False)
     full_bone_collision: PointerProperty(type=FullBoneCollisionSettings)
+
+    bake_mode: EnumProperty(
+        name="Action Handling",
+        description="What to do with the action already on the armature",
+        items=[
+            ('NLA', "Push to NLA", "Move existing animation on the armature to an NLA track, and bake into a new Action"),                          #Previously bake_nla
+            ('OVERWRITE', "Write current Action", "Bake Wiggle into current Action, instead of creating a new one"),                                #Previously bake_overwrite
+            ('NEW', "Create new Action", "Bake into a new Action. The current Action will be unassigned, but will be preserved with a Fake User")   #Previously selecting none
+        ],
+        default='NLA'
+    )
 
     #Internal
     syncing : BoolProperty(

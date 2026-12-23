@@ -298,10 +298,9 @@ class WIGGLE_PT_Bake(WigglePanel, Panel):
         layout.use_property_split=True
         layout.use_property_decorate=False
         layout.prop(context.scene.wiggle, 'preroll')
-        layout.prop(context.scene.wiggle, 'bake_overwrite')
-        row = layout.row()
-        row.enabled = not context.scene.wiggle.bake_overwrite
-        row.prop(context.scene.wiggle, 'bake_nla')
+        layout.prop(context.scene.wiggle, 'bake_mode')
+
+        layout.separator()
         layout.operator('wiggle.bake')
 
 class WIGGLE_PT_Fullbone_Collision(Panel):
