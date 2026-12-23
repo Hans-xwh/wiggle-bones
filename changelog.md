@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased 
+* Current Action handling is now a dropdown menu:  
+    * **Push to NLA**: Moves the current Action to an NLA track and bakes into a new action. Same as previously selecting *Current Action to NLA*.  
+
+    * **Write current Action**: Bakes into the current action, overwriting any keyframes on baked bones. Same as the old *Overwrite Current Action* option.  
+
+    * **Create new Action**: Creates a new Action to bake into. Any previously assigned action in the Armature is unlinked, but preserved with a Fake User. This replaces the old behavior of leaving both options unchecked.  
+
+  The default option is **Push to NLA**. If the Armature has no Action, a new one is always created.  
+
+* Refactored Bake Wiggle Operator to be more reliable.  
+* Added support for multi Armature baking.  
+
+
+
 ## 1.1.2 - (2026/09/07)
 ### Bone Pinning
 * Fixed simulation crashing when colliders were disabled in viewport, or in a disabled collection. 
