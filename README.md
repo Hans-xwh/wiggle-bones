@@ -43,7 +43,7 @@ Different solvers provide different tradeoffs between simulation quality, pinnin
    ![Cleanup](./images/cleanup.png?raw=true "Cleanup")  
 
 ### Linking and Library Overrides
-- Wiggle 2 supports library-linked assets, allowing for overrides that let you fine-tune your wiggle per scene.
+- Wiggle Bones supports library-linked assets, allowing for overrides that let you fine-tune your wiggle per scene.
 
 ### Baking Refinements
 - A one-click bake feature converts visible wiggle bones into keyframes. Preroll options enable the simulation to settle, and the timeline looping option helps create seamless animations.
@@ -101,7 +101,7 @@ Please note that this implementation is still experimental and might not work pe
      - **Push to NLA** (default): moves the current Action into an NLA track and bakes into a new Action.
      - **Write current Action**: bakes into the current Action, overwriting any keyframes on the baked bones.
      - **Create new Action**: bakes into a new Action. The current Action is unassigned but kept with a Fake User, so it isn't lost. 
-   - **Preroll** runs the simulation for a number of frames before the bake starts, allowing it to settle. I personally recommend at least two seconds of preroll (twice the scene framerate). It's specially useful for looping physics to look better. \
+   - **Preroll** runs the simulation for a given number of frames before the bake starts, allowing it to settle. I personally recommend at least two seconds of preroll (twice the scene framerate). It's specially useful for looping physics to look better. \
    ![Bake](./images/bake.png?raw=true "Bake")
 
 
