@@ -89,14 +89,19 @@ Please note that this implementation is still experimental and might not work pe
      - Set the **Collision Threshold** to determine the minimum movement distance considered for a collision, and the **Dot Threshold** for sensitivity during the collision check.
 
 8. **Utilize Global Utilities**
-   - The global utilities section offers functions like resetting physics, selecting all wiggling bones, and copying settings between bones. 
+   - The global utilities section provides functions like resetting physics, selecting all wiggling bones, copying settings between bones, and rebuilding the Wiggle Scene. 
    - Note: You can adjust individual settings on multiple selected bones at once. 
-   - 'Loop physics' prevents the physics from resetting during timeline loops, while 'Quality' sets the number of iterations of the constraint solver, enhancing rope simulations. \
+   - **Loop physics** prevents the physics from resetting during timeline loops, while **Quality** sets the number of iterations of the constraint solver, enhancing rope simulations.
+   - **Smooth Viewport** keeps the viewport simulation stable when the playback drops frames. The tradeoff is floatier physics during playback. It only affects the viewport, so baked results are unchanged. \
    ![Utilities](./images/utilities.png?raw=true "Utilities")
 
 9. **Bake Wiggle**
-   - The Bake Wiggle sub-utility converts live physics simulations into keyframes, affecting all visible wiggle bones in the viewport. 
-   - Overwrite merges keyframes into the armature's current action or creates a new one. Preroll runs the simulation for a specified number of frames, allowing it to settle, and works in tandem with 'Loop physics' for clean animated loops. \
+   - The Bake Wiggle sub-utility converts live physics simulations into keyframes. It bakes all visible wiggle bones on all selected armatures. Armatures must be in Pose Mode.
+   - **Action Handling** decides what happens to the Action already on the armature:
+     - **Push to NLA** (default): moves the current Action into an NLA track and bakes into a new Action.
+     - **Write current Action**: bakes into the current Action, overwriting any keyframes on the baked bones.
+     - **Create new Action**: bakes into a new Action. The current Action is unassigned but kept with a Fake User, so it isn't lost. 
+   - **Preroll** runs the simulation for a number of frames before the bake starts, allowing it to settle. I personally recommend at least two seconds of preroll (twice the scene framerate). It's specially useful for looping physics to look better. \
    ![Bake](./images/bake.png?raw=true "Bake")
 
 
